@@ -1,6 +1,12 @@
-# Only run the live completion after 2 chars and a short pause, instead of on every keystroke.
-zstyle ':autocomplete:*' min-input 2
-zstyle ':autocomplete:*' delay 0.15
+# Standard completion: Tab opens a navigable menu, matching is case-insensitive.
+zmodload zsh/complist
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 
-# Enter on a menu entry (e.g. history) executes it instead of only inserting it.
-(( $+widgets[menu-select] )) && bindkey -M menuselect '\r' .accept-line
+bindkey '^[[Z' reverse-menu-complete
+
+# Right arrow / End accept the suggestion by default; Ctrl-Space does too.
+(( $+widgets[autosuggest-accept] )) && bindkey '^ ' autosuggest-accept
+ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=40

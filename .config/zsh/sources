@@ -14,8 +14,9 @@ simple-file-source "$HOME/.dotfiles/.config/zsh/modules/functions/functions"
 
 # Plugins
 
+# Syntax highlighting must be sourced last so it wraps the final widget set.
+file-if-directory-source "$HOME/.dotfiles/.config/zsh/submodules/zsh-autosuggestions" "zsh-autosuggestions.zsh"
 file-if-directory-source "$HOME/.dotfiles/submodules/fast-syntax-highlighting" "fast-syntax-highlighting.plugin.zsh"
-file-if-directory-source "$HOME/.dotfiles/.config/zsh/submodules/zsh-autocomplete" "zsh-autocomplete.plugin.zsh"
 
 # Toolchains
 
