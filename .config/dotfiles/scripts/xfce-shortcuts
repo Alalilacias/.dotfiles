@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Author: Alalilacias
+# Description: Sets XFCE keyboard shortcuts. A shortcut already bound to something else is left alone unless --force is used.
+# Syntax: source "$HOME/.dotfiles/.config/dotfiles/scripts/xfce-shortcuts"
+# Version: 0.1
+
+set_xfce_shortcut() {
+  local property="$1" action="$2" current
+
+  current=$(xfconf-query -c xfce4-keyboard-shortcuts -p "$property" 2>/dev/null)
+  if [[ "$current" == "$action" ]]; then
+    log_debug "$property already set"
+    return 0
+  fi
+  if [[ -n "$current" && "${FORCE:-false}" != "true" ]]; then
+    log_warn "$property is bound to '$current'. Skipping (use --force to overwrite)."
+    return 0
+  fi
+
+  xfconf-query -c xfce4-keyboard-shortcuts -p "$property" -n -t string -s "$action" || {
+    log_error "Could not set $property"
+    return 1
+  }
+  log_info "Set $property to '$action'"
+}
+
+if ! command -v xfconf-query &>/dev/null; then
+  log_warn "xfconf-query not found; XFCE shortcuts need an XFCE system. Skipping."
+  return 0
+fi
+
+set_xfce_shortcut '/xfwm4/custom/<Shift><Super>Left' move_window_to_monitor_left_key
+set_xfce_shortcut '/xfwm4/custom/<Shift><Super>Right' move_window_to_monitor_right_key
+set_xfce_shortcut '/commands/custom/<Shift><Super>s' 'xfce4-screenshooter -r -c'

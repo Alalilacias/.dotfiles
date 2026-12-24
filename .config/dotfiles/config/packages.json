@@ -1,5 +1,23 @@
 {
   "packages": {
+    "xfce4-screenshooter": {
+      "description": "Screenshot tool for XFCE, used by the region screenshot shortcut.",
+      "check_type": "executable",
+      "check_value": "xfce4-screenshooter",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["xfce4-screenshooter"]
+      },
+      "dependencies": []
+    },
+    "xfce-shortcuts": {
+      "description": "XFCE keyboard shortcuts. The check value is deliberately not a real command, so the script runs every time and only sets what is missing.",
+      "check_type": "executable",
+      "check_value": "xfce-shortcuts",
+      "available_through_pm": false,
+      "installation": {},
+      "dependencies": ["xfce4-screenshooter"]
+    },
     "git": {
       "description": "Distributed version control system used for source code management. It should, normally, be installed previously as the dotfiles are normally installed through it, but, just in case, it is included.",
       "check_type": "executable",
