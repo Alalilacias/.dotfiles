@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Author: Alalilacias
-# Description: Sets XFCE keyboard shortcuts. A shortcut already bound to something else is left alone unless --force is used.
+# Description: Sets XFCE keyboard shortcuts and enables Clipman autostart. A shortcut already bound to something else is left alone unless --force is used.
 # Syntax: source "$HOME/.dotfiles/.config/dotfiles/scripts/xfce-shortcuts"
 # Version: 0.1
 
@@ -24,6 +24,28 @@ set_xfce_shortcut() {
   log_info "Set $property to '$action'"
 }
 
+# Debian ships Clipman's autostart entry with Hidden=true; only a user-level copy can override it.
+enable_clipman_autostart() {
+  local name="xfce4-clipman-plugin-autostart.desktop"
+  local system="/etc/xdg/autostart/$name"
+  local user="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$name"
+
+  if [[ ! -f "$system" ]]; then
+    log_warn "$system not found. Skipping Clipman autostart."
+    return 0
+  fi
+  if [[ -f "$user" && "${FORCE:-false}" != "true" ]]; then
+    log_debug "$user already exists"
+    return 0
+  fi
+
+  mkdir -p "${user%/*}" && sed 's/^Hidden=true$/Hidden=false/' "$system" >"$user" || {
+    log_error "Could not write $user"
+    return 1
+  }
+  log_info "Enabled Clipman autostart"
+}
+
 if ! command -v xfconf-query &>/dev/null; then
   log_warn "xfconf-query not found; XFCE shortcuts need an XFCE system. Skipping."
   return 0
@@ -32,3 +54,5 @@ fi
 set_xfce_shortcut '/xfwm4/custom/<Shift><Super>Left' move_window_to_monitor_left_key
 set_xfce_shortcut '/xfwm4/custom/<Shift><Super>Right' move_window_to_monitor_right_key
 set_xfce_shortcut '/commands/custom/<Shift><Super>s' 'xfce4-screenshooter -r -c'
+set_xfce_shortcut '/commands/custom/<Super>v' 'xfce4-clipman-history'
+enable_clipman_autostart

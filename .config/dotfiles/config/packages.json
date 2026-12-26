@@ -10,13 +10,23 @@
       },
       "dependencies": []
     },
+    "xfce4-clipman": {
+      "description": "Clipboard history manager for XFCE, opened by the Super+V shortcut.",
+      "check_type": "executable",
+      "check_value": "xfce4-clipman",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["xfce4-clipman"]
+      },
+      "dependencies": []
+    },
     "xfce-shortcuts": {
       "description": "XFCE keyboard shortcuts. The check value is deliberately not a real command, so the script runs every time and only sets what is missing.",
       "check_type": "executable",
       "check_value": "xfce-shortcuts",
       "available_through_pm": false,
       "installation": {},
-      "dependencies": ["xfce4-screenshooter"]
+      "dependencies": ["xfce4-screenshooter", "xfce4-clipman"]
     },
     "git": {
       "description": "Distributed version control system used for source code management. It should, normally, be installed previously as the dotfiles are normally installed through it, but, just in case, it is included.",
