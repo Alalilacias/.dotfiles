@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Author: Alalilacias
+# Description: Adds the PulseAudio plugin to the XFCE panel, which makes the volume and mute keys work.
+# Syntax: source "$HOME/.dotfiles/.config/dotfiles/scripts/xfce-volume"
+# Version: 0.1
+
+add_volume_plugin() {
+  local ids_property="/panels/panel-1/plugin-ids" ids id new_id=1 array_args=()
+
+  if xfconf-query -c xfce4-panel -p /plugins -lv 2>/dev/null | grep -qE '^/plugins/plugin-[0-9]+ +pulseaudio$'; then
+    log_debug "Volume plugin already on the panel"
+    return 0
+  fi
+
+  mapfile -t ids < <(xfconf-query -c xfce4-panel -p "$ids_property" 2>/dev/null | grep -E '^[0-9]+$')
+  if [[ "${#ids[@]}" -eq 0 ]]; then
+    log_warn "$ids_property not found. Skipping volume plugin."
+    return 0
+  fi
+
+  # Ids are shared by all panels, so the free one must be above every existing plugin.
+  for id in $(xfconf-query -c xfce4-panel -p /plugins -l | sed -nE 's|^/plugins/plugin-([0-9]+)$|\1|p'); do
+    ((id >= new_id)) && new_id=$((id + 1))
+  done
+
+  for id in "${ids[@]}" "$new_id"; do
+    array_args+=(-t int -s "$id")
+  done
+
+  xfconf-query -c xfce4-panel -p "/plugins/plugin-$new_id" -n -t string -s pulseaudio &&
+    xfconf-query -c xfce4-panel -p "$ids_property" "${array_args[@]}" || {
+    log_error "Could not add the volume plugin"
+    return 1
+  }
+  xfce4-panel --restart
+  log_info "Added the volume plugin to the panel"
+}
+
+if ! command -v xfconf-query &>/dev/null; then
+  log_warn "xfconf-query not found; XFCE panel setup needs an XFCE system. Skipping."
+  return 0
+fi
+
+add_volume_plugin

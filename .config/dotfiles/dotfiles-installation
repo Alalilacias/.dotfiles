@@ -41,6 +41,9 @@ is_app_installed() {
     # Check common include paths
     find /usr/include /usr/local/include -name "$check_value" 2>/dev/null | grep -q .
     ;;
+  path)
+    [[ -e "$check_value" ]]
+    ;;
   python_module)
     python3 -c "import $check_value" &>/dev/null
     ;;

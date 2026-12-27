@@ -28,6 +28,62 @@
       "installation": {},
       "dependencies": ["xfce4-screenshooter", "xfce4-clipman"]
     },
+    "xfce4-pulseaudio-plugin": {
+      "description": "Panel volume control for XFCE, which also handles the volume and mute keys.",
+      "check_type": "path",
+      "check_value": "/usr/share/xfce4/panel/plugins/pulseaudio.desktop",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["xfce4-pulseaudio-plugin"]
+      },
+      "dependencies": []
+    },
+    "xfce-volume": {
+      "description": "Adds the volume plugin to the XFCE panel. The check value is deliberately not a real command, so the script runs every time.",
+      "check_type": "executable",
+      "check_value": "xfce-volume",
+      "available_through_pm": false,
+      "installation": {},
+      "dependencies": ["xfce4-pulseaudio-plugin"]
+    },
+    "sassc": {
+      "description": "Sass compiler, needed to build the GTK theme.",
+      "check_type": "executable",
+      "check_value": "sassc",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["sassc"]
+      },
+      "dependencies": []
+    },
+    "gtk2-engines-murrine": {
+      "description": "GTK2 engine used by the GTK theme.",
+      "check_type": "path",
+      "check_value": "/usr/share/doc/gtk2-engines-murrine",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["gtk2-engines-murrine"]
+      },
+      "dependencies": []
+    },
+    "gnome-themes-extra": {
+      "description": "Base GTK2 themes and engine used by the GTK theme.",
+      "check_type": "path",
+      "check_value": "/usr/share/doc/gnome-themes-extra",
+      "available_through_pm": true,
+      "installation": {
+        "apt": ["gnome-themes-extra"]
+      },
+      "dependencies": []
+    },
+    "xfce-everforest-theme": {
+      "description": "Everforest GTK theme for XFCE. The check value is deliberately not a real command, so the script runs every time.",
+      "check_type": "executable",
+      "check_value": "xfce-everforest-theme",
+      "available_through_pm": false,
+      "installation": {},
+      "dependencies": ["git", "sassc", "gtk2-engines-murrine", "gnome-themes-extra"]
+    },
     "git": {
       "description": "Distributed version control system used for source code management. It should, normally, be installed previously as the dotfiles are normally installed through it, but, just in case, it is included.",
       "check_type": "executable",

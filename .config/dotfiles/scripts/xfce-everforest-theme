@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Author: Alalilacias
+# Description: Builds the Everforest GTK theme (dark, soft) and applies it to XFCE.
+# Syntax: source "$HOME/.dotfiles/.config/dotfiles/scripts/xfce-everforest-theme"
+# Version: 0.1
+
+EVERFOREST_REPO="https://github.com/Fausto-Korpsvart/Everforest-GTK-Theme"
+# The repository is archived; pinned so that an unarchived or replaced one is not run unreviewed.
+EVERFOREST_COMMIT="9b8be4d6648ae9eaae3dd550105081f8c9054825"
+EVERFOREST_NAME="Everforest-Dark-Soft"
+
+build_everforest_theme() {
+  local build_dir status=0
+
+  if [[ -d "$HOME/.themes/$EVERFOREST_NAME" && "${FORCE:-false}" != "true" ]]; then
+    log_debug "$EVERFOREST_NAME already built"
+    return 0
+  fi
+
+  build_dir=$(mktemp -d) || return 1
+  log_info "Downloading and building $EVERFOREST_NAME"
+  git clone -q --filter=blob:none --no-checkout "$EVERFOREST_REPO" "$build_dir" &&
+    git -C "$build_dir" sparse-checkout set themes &&
+    git -C "$build_dir" checkout -q "$EVERFOREST_COMMIT" &&
+    bash "$build_dir/themes/install.sh" -d "$HOME/.themes" -c dark --tweaks soft || status=1
+  rm -rf "$build_dir"
+  return "$status"
+}
+
+set_xfce_theme() {
+  local channel="$1" property="$2" current
+
+  current=$(xfconf-query -c "$channel" -p "$property" 2>/dev/null)
+  [[ "$current" == "$EVERFOREST_NAME" ]] && return 0
+
+  xfconf-query -c "$channel" -p "$property" -n -t string -s "$EVERFOREST_NAME" || {
+    log_error "Could not set $channel $property"
+    return 1
+  }
+  log_info "Changed $channel $property from '$current' to '$EVERFOREST_NAME'"
+}
+
+if ! command -v xfconf-query &>/dev/null; then
+  log_warn "xfconf-query not found; the XFCE theme needs an XFCE system. Skipping."
+  return 0
+fi
+
+build_everforest_theme || {
+  log_error "Could not build $EVERFOREST_NAME"
+  return 1
+}
+set_xfce_theme xsettings /Net/ThemeName
+set_xfce_theme xfwm4 /general/theme
