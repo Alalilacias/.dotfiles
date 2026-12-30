@@ -45,30 +45,49 @@ Adding your own style:
 EOF
 }
 
+print_install_hint() {
+  cat >&2 <<-EOF
+	Install everything md2pdf needs with:
+	  sudo apt install pandoc texlive-latex-base texlive-latex-extra texlive-fonts-extra texlive-lang-spanish
+	If sudo cannot prompt for a password where you are, run it in a normal terminal.
+	texlive-fonts-extra is a large download.
+	EOF
+}
+
+# A style may list extra LaTeX files it needs, one per line, in "required-sty".
 check_dependencies() {
+  local style_dir="$1"
   local missing_bins=()
-  local missing_sty=()
+  local missing_files=()
+  local required=("${REQUIRED_STY[@]/%/.sty}")
+  local extra=()
+  local file
 
   command -v pandoc &>/dev/null || missing_bins+=(pandoc)
   command -v pdflatex &>/dev/null || missing_bins+=(pdflatex)
 
   if ((${#missing_bins[@]} > 0)); then
     log_error "Missing required tools: ${missing_bins[*]}"
-    log_error "Install with: sudo apt install pandoc texlive-latex-base texlive-latex-extra"
+    print_install_hint
     exit 1
   fi
 
+  if [[ -f "$style_dir/required-sty" ]]; then
+    mapfile -t extra <"$style_dir/required-sty"
+    required+=("${extra[@]}")
+  fi
+
   if command -v kpsewhich &>/dev/null; then
-    for pkg in "${REQUIRED_STY[@]}"; do
-      kpsewhich "${pkg}.sty" &>/dev/null || missing_sty+=("$pkg")
+    for file in "${required[@]}"; do
+      kpsewhich "$file" &>/dev/null || missing_files+=("$file")
     done
   else
     log_warn "kpsewhich not found, skipping LaTeX package checks."
   fi
 
-  if ((${#missing_sty[@]} > 0)); then
-    log_error "Missing LaTeX packages: ${missing_sty[*]}"
-    log_error "Install with: sudo apt install texlive-latex-extra texlive-fonts-extra"
+  if ((${#missing_files[@]} > 0)); then
+    log_error "Missing LaTeX packages: ${missing_files[*]}"
+    print_install_hint
     exit 1
   fi
 }
@@ -143,10 +162,10 @@ main() {
     exit 1
   fi
 
-  check_dependencies
-
   local style_dir
   style_dir="$(resolve_style "$style")" || exit 1
+
+  check_dependencies "$style_dir"
 
   if [[ ! -f "$style_dir/pdf-header.tex" || ! -f "$style_dir/code-colors.lua" ]]; then
     log_error "Style dir '$style_dir' must contain both pdf-header.tex and code-colors.lua"
